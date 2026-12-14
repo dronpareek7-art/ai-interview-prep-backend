@@ -8,7 +8,7 @@ import cors from "cors";
 const app = express();          //initate the server 
 
 app.use(cors({
-  origin: "*",
+  origin: "http://localhost:5173",
   credentials: true
 }))
 
