@@ -1,0 +1,19 @@
+import express from "express";
+import authRouter from "./routes/auth.routes.js";
+import cookieParser from "cookie-parser";
+import swaggerUi from "swagger-ui-express"; 
+import swaggerSpec from "./swagger.js";
+
+const app = express();          //initate the server 
+
+app.use(express.json());
+app.use(cookieParser());
+
+if (process.env.NODE_ENV !== "production") {
+  app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+}
+
+app.use("/api/auth",authRouter);
+
+
+export default app;
