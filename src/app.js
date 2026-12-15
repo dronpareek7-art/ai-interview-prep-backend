@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./swagger.js";
 import cors from "cors";
+import interviewRouter from "./routes/interview.routes.js";
 
 const app = express();          //initate the server 
 
@@ -20,6 +21,7 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 app.use("/api/auth", authRouter);
+app.use("/api/interview", interviewRouter);
 
 
 export default app;
