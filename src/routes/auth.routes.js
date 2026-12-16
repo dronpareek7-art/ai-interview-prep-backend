@@ -1,5 +1,5 @@
 import express from "express";
-import { getMeController, userLoginController, userLogOutController, userRegisterController } from "../controllers/auth.controller.js";
+import { firebaseLoginController, getMeController, userLoginController, userLogOutController, userRegisterController } from "../controllers/auth.controller.js";
 import { authUserMiddleware } from "../middlewares/auth.middleware.js";
 
 const authRouter = express.Router();
@@ -67,6 +67,60 @@ authRouter.post("/register", userRegisterController);
  *         description: Invalid credentials
  */
 authRouter.post("/login", userLoginController);
+
+
+/**
+ * @swagger
+ * /api/auth/firebase-login:
+ *   post:
+ *     summary: Login or register user using Firebase Google or email link authentication
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - idToken
+ *             properties:
+ *               idToken:
+ *                 type: string
+ *                 description: Firebase ID Token received from Google or email link sign-in
+ *                 example: "eyJhbGciOiJSUzI1NiIsImtpZCI6Ij..."
+ *     responses:
+ *       200:
+ *         description: Firebase sign-in successful and JWT cookie set
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Firebase sign-in successful"
+ *                 user:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       example: "65f1a2b3c4d5e6f7a8b9c0d1"
+ *                     username:
+ *                       type: string
+ *                       example: "rahul4821"
+ *                     email:
+ *                       type: string
+ *                       example: "rahul@gmail.com"
+ *       400:
+ *         description: Firebase ID Token is missing
+ *       401:
+ *         description: Invalid or expired Firebase token
+ */
+authRouter.post("/firebase-login", firebaseLoginController);
+
 
 /**
  * @swagger

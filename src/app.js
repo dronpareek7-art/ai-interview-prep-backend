@@ -9,9 +9,12 @@ import interviewRouter from "./routes/interview.routes.js";
 const app = express();          //initate the server 
 
 app.use(cors({
-  origin: "http://localhost:5173",
-  credentials: true
-}))
+    origin: [
+        "http://localhost:5173",
+        "https://peakprep-frontend.onrender.com"
+    ],
+    credentials: true
+}));
 
 app.use(express.json());
 app.use(cookieParser());

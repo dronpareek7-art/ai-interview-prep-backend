@@ -2,6 +2,8 @@ import userModel from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import blackListTokenModel from "../models/blackListToken.model.js";
+import { auth } from "../config/firebase.js";
+import { success } from "zod";
 
 export async function userRegisterController(req, res) {
     try {
@@ -104,6 +106,14 @@ export async function userLoginController(req, res) {
                 message: "Invalid email address and password"
             })
         };
+
+        if (!user.password) {
+            return res.status(409).json({
+                success: false,
+                message: "Use Google or an email sign-in link for this account."
+            })
+        };
+
         const isPasswordValid = await bcrypt.compare(password, user.password);
 
         if (!isPasswordValid) {
@@ -187,4 +197,79 @@ export async function getMeController(req, res) {
             email: user.email
         },
     })
+}
+
+export async function firebaseLoginController(req, res) {
+    try {
+        const { idToken } = req.body;
+
+        if (!idToken) {
+            return res.status(400).json({
+                success: false,
+                message: "Firebase ID Token is required"
+            });
+        }
+
+        // 1. Firebase se ID Token verify karein
+        const decodedToken = await auth.verifyIdToken(idToken);
+        const { email, name, uid } = decodedToken;
+        if (!email?.trim() || decodedToken.email_verified !== true) {
+            return res.status(401).json({
+                success: false,
+                message: "A verified email address is required"
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // 2. Check karein ki user pehle se database mein hai ya nahi
+        let user = await userModel.findOne({ email: normalizedEmail });
+
+        if (!user) {
+            // Unique username generate karein
+            const baseUsername = (name || normalizedEmail.split("@")[0])
+                .replace(/\s+/g, "")
+                .toLowerCase();
+            const uniqueUsername = `${baseUsername}${Math.floor(1000 + Math.random() * 9000)}`;
+
+            user = await userModel.create({
+                username: uniqueUsername,
+                email: normalizedEmail,
+                authProvider: "firebase",
+                firebaseUid: uid
+            });
+        }
+
+        // 3. Aapke existing controllers jaisa exact same JWT payload aur expiry
+        const token = jwt.sign(
+            { id: user._id, username: user.username },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        // 4. Exact same cookie settings
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 24 * 60 * 60 * 1000
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Firebase sign-in successful",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email
+            }
+        });
+
+    } catch (error) {
+        console.error("Error in Firebase Login API:", error.message);
+        return res.status(401).json({
+            success: false,
+            message: "Invalid or expired Firebase token"
+        });
+    }
 }

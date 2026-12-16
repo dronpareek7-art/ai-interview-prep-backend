@@ -16,8 +16,19 @@ const userSchema = new mongoose.Schema({
     },
     password: {
         type: String,
-        required: true,
+        required: function () {
+            return this.authProvider === "local";
+        },
         select: false
+    },
+    authProvider: {
+        type: String,
+        enum: ["local", "firebase"],
+        default: "local"
+    },
+    firebaseUid: {
+        type: String,
+        default: null
     }
 }, { timestamps: true });
 
