@@ -10,7 +10,9 @@ export async function renderResumePdf(html) {
         throw new Error("Generated resume contains no text");
     }
 
-    const browser = await puppeteer.launch();
+ const browser = await puppeteer.launch({
+  args: ["--no-sandbox", "--disable-setuid-sandbox"],
+});
     try {
         const page = await browser.newPage();
         await page.setJavaScriptEnabled(false);

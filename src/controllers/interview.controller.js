@@ -43,7 +43,7 @@ export async function generateInterviewReportController(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Resume PDF generation failed", error.name, error.status, error.message);
         res.status(500).json({ message: "Failed to generate report" });
     }
 }
